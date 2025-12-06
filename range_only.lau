@@ -1,0 +1,102 @@
+-- 🎯 純範圍外掛 - 只顯示5公里範圍
+-- GitHub: https://github.com/ni7ykt/5000-
+
+print("🎯 5公里範圍外掛加載中...")
+
+-- ========== 基本設置 ==========
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- ========== 範圍配置 ==========
+local RANGE_CONFIG = {
+    ENABLED = true,
+    RANGE = 5000,           -- 5公里
+    COLOR = Color3.fromRGB(255, 0, 0),  -- 紅色
+    TRANSPARENCY = 0.7,
+    PULSE = true            -- 脈衝效果
+}
+
+-- ========== 創建範圍 ==========
+local rangeCircle = Instance.new("Part")
+rangeCircle.Name = "5kmRangeCircle"
+rangeCircle.Size = Vector3.new(10000, 5, 10000)  -- 5公里直徑
+rangeCircle.Color = RANGE_CONFIG.COLOR
+rangeCircle.Material = Enum.Material.Neon
+rangeCircle.Transparency = RANGE_CONFIG.TRANSPARENCY
+rangeCircle.Anchored = true
+rangeCircle.CanCollide = false
+rangeCircle.Shape = Enum.PartType.Cylinder
+rangeCircle.Parent = workspace
+
+print("✅ 5公里範圍已創建")
+
+-- ========== 簡單控制 ==========
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- 開關按鈕
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Text = "🎯 範圍: 開啟"
+toggleBtn.Size = UDim2.new(0, 120, 0, 40)
+toggleBtn.Position = UDim2.new(0, 10, 0, 10)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 0)
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Parent = screenGui
+
+toggleBtn.MouseButton1Click:Connect(function()
+    RANGE_CONFIG.ENABLED = not RANGE_CONFIG.ENABLED
+    rangeCircle.Transparency = RANGE_CONFIG.ENABLED and RANGE_CONFIG.TRANSPARENCY or 1
+    toggleBtn.Text = RANGE_CONFIG.ENABLED and "🎯 範圍: 開啟" or "🎯 範圍: 關閉"
+    toggleBtn.BackgroundColor3 = RANGE_CONFIG.ENABLED and 
+        Color3.fromRGB(0, 100, 0) or Color3.fromRGB(100, 0, 0)
+end)
+
+-- 顏色選擇
+local colors = {
+    {"🔴 紅色", Color3.fromRGB(255, 0, 0)},
+    {"🟢 綠色", Color3.fromRGB(0, 255, 0)},
+    {"🔵 藍色", Color3.fromRGB(0, 0, 255)},
+    {"🟡 黃色", Color3.fromRGB(255, 255, 0)},
+    {"🟣 紫色", Color3.fromRGB(255, 0, 255)}
+}
+
+for i, colorData in ipairs(colors) do
+    local colorBtn = Instance.new("TextButton")
+    colorBtn.Text = colorData[1]
+    colorBtn.Size = UDim2.new(0, 80, 0, 30)
+    colorBtn.Position = UDim2.new(0, 10, 0, 60 + (i-1)*35)
+    colorBtn.BackgroundColor3 = colorData[2]
+    colorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    colorBtn.Parent = screenGui
+    
+    colorBtn.MouseButton1Click:Connect(function()
+        rangeCircle.Color = colorData[2]
+        RANGE_CONFIG.COLOR = colorData[2]
+        print("顏色更改為:", colorData[1])
+    end)
+end
+
+-- ========== 更新範圍位置 ==========
+RunService.Heartbeat:Connect(function()
+    local character = player.Character
+    if character and character:FindFirstChild("HumanoidRootPart") then
+        local hrp = character.HumanoidRootPart
+        
+        -- 更新位置
+        rangeCircle.CFrame = hrp.CFrame * CFrame.new(0, -10, 0)
+        
+        -- 脈衝效果
+        if RANGE_CONFIG.PULSE and RANGE_CONFIG.ENABLED then
+            local pulse = math.sin(tick() * 2) * 0.1
+            rangeCircle.Transparency = RANGE_CONFIG.TRANSPARENCY + pulse
+        end
+    end
+end)
+
+print("✅ 範圍外掛加載完成!")
+print("🎯 功能:")
+print("  • 顯示5公里範圍圓圈")
+print("  • 可以開關顯示")
+print("  • 可以更換顏色")
+print("  • 跟隨玩家移動")
